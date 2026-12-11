@@ -1,13 +1,9 @@
-/**
- * This is where we'll add a route for resuming a stream for an agent chat.
- *
- * During the workshop you will wire this up in the Workflows chapter.
- *
- * Workshop docs: https://ship-sf-agent-foundations-docs.vercel.app/docs/workflow
- */
+import { resumeRunResponse } from "@/lib/chat-routes";
 
-export const POST = async () =>
-  new Response(
-    "Not implemented yet — finish the Workflows workshop step to enable this route.",
-    { status: 501 },
-  );
+/** Resume (reconnect to) an existing shopping chat run after a drop/refresh. */
+export async function GET(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  return resumeRunResponse(request, (await params).id);
+}

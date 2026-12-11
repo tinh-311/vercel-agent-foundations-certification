@@ -88,6 +88,16 @@ export class ApiRequestError extends Error {
   }
 }
 
+/** 4xx (except 429) will never succeed on retry; everything else is transient. */
+export function isPermanentApiError(err: unknown): err is ApiRequestError {
+  return (
+    err instanceof ApiRequestError &&
+    err.status >= 400 &&
+    err.status < 500 &&
+    err.status !== 429
+  );
+}
+
 async function request<T>(
   path: string,
   options: RequestOptions = {},
@@ -378,6 +388,12 @@ export async function createReturn(input: CreateReturnInput): Promise<Return> {
   return request<Return>("/returns", {
     method: "POST",
     body: input,
+    cache: "no-store",
+  });
+}
+
+export async function getReturn(id: string): Promise<Return> {
+  return request<Return>(`/returns/${encodeURIComponent(id)}`, {
     cache: "no-store",
   });
 }
